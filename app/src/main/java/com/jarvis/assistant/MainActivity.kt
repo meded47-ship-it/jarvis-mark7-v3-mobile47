@@ -332,4 +332,23 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         tts.stop()
         tts.shutdown()
     }
-}
+private fun loadNewsOverlay() {
+        uiScope.launch {
+            val headlines = try {
+                NewsClient.fetchHeadlines(5)
+            } catch (_: Exception) {
+                emptyList()
+            }
+            val body = if (headlines.isEmpty()) {
+                "Şu an haber başlıklarına ulaşılamadı efendim."
+            } else {
+                headlines.mapIndexed { idx, h -> "${idx + 1}. $h" }.joinToString("\n\n")
+            }
+            tvCaption.text = if (headlines.isNotEmpty()) headlines.first() else body
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("Günün Haber Başlıkları")
+                .setMessage(body)
+                .setPositiveButton("Kapat", null)
+                .show()
+        }
+    }}
