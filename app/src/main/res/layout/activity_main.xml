@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_dark"
+    android:padding="14dp">
+
+    <!-- Üst Başlık -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="J A R V I S  //  MK VII"
+            android:textColor="@color/accent_cyan"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.16" />
+
+        <Button
+            android:id="@+id/btnSettings"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:text="SİSTEM"
+            android:textSize="10sp"
+            android:textColor="@color/accent_amber"
+            android:backgroundTint="#1AFFB547" />
+    </LinearLayout>
+
+    <!-- Canlı Telemetri Şeridi -->
+    <TextView
+        android:id="@+id/tvTelemetry"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_panel"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="7dp"
+        android:fontFamily="monospace"
+        android:text="PIL: --%  |  RAM: --  |  DEPO: --  |  AĞ: --"
+        android:textColor="@color/accent_ok"
+        android:textSize="10.5sp"
+        android:gravity="center" />
+
+    <!-- Arc Reactor Çekirdeği -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.jarvis.assistant.ArcReactorView
+            android:id="@+id/arcReactor"
+            android:layout_width="265dp"
+            android:layout_height="265dp"
+            android:layout_gravity="center" />
+
+        <TextView
+            android:id="@+id/tvState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="monospace"
+            android:text="HAZIR"
+            android:textColor="@color/accent_cyan"
+            android:textSize="11sp"
+            android:letterSpacing="0.24" />
+    </FrameLayout>
+
+    <!-- Altyazı / Yanıt Kutusu -->
+    <TextView
+        android:id="@+id/tvCaption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_panel"
+        android:padding="13dp"
+        android:gravity="center"
+        android:minHeight="72dp"
+        android:text="Tüm sistemler çevrimiçi efendim. Emrinizdeyim."
+        android:textColor="@color/text_primary"
+        android:textSize="14.5sp"
+        android:layout_marginBottom="10dp" />
+
+    <!-- Hızlı Protokoller & Komutlar -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:layout_marginBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+                        <TextView android:id="@+id/chipCamera" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Kamera tara" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipScan" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Cihaz tara" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipGlobe" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="3D Dünya" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipFiles" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Excel / DXF" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipBrief" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Sabah brifingi" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipNotif" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Bildirimleri oku" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipNight" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Gece protokolü" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipCoffee" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Türk kahvesi" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipFlash" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Feneri aç" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipShot" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Ekran görüntüsü" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipLofi" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Lo-fi müzik" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- Komut Giriş Çubuğu -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnMic"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:text="🎙"
+            android:textSize="18sp"
+            android:backgroundTint="#224DE1FF"
+            android:padding="0dp" />
+
+        <EditText
+            android:id="@+id/etCommand"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="8dp"
+            android:background="@drawable/bg_panel"
+            android:hint="Emir verin efendim…"
+            android:textColorHint="@color/text_muted"
+            android:textColor="@color/text_primary"
+            android:paddingHorizontal="14dp"
+            android:imeOptions="actionSend"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/btnSend"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:text="GÖNDER"
+            android:textSize="11sp"
+            android:textColor="@color/bg_dark"
+            android:backgroundTint="@color/accent_cyan" />
+    </LinearLayout>
+</LinearLayout>

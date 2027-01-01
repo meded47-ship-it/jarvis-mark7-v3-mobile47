@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JARVIS Mark 7</string>
+    <string name="acc_desc">Jarvis asistaninin geri donme, ana ekran, bildirim paneli, ekran goruntusu ve ekran kilitleme komutlarini calistirmasini saglar.</string>
+</resources>
