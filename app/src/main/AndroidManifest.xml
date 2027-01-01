@@ -37,6 +37,7 @@
 
     <application
         android:allowBackup="true"
+        android:usesCleartextTraffic="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
@@ -61,6 +62,7 @@
         <activity android:name=".DeviceScannerActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".WorldGlobeActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".FileAnalyzerActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".LiveCamerasActivity" android:exported="false" android:screenOrientation="portrait" />
 
         <service
             android:name=".JarvisWakeService"

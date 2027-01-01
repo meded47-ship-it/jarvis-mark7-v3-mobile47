@@ -18,6 +18,21 @@ class CommandRouter(private val context: Context, private val executor: ActionEx
     fun route(raw: String): RouteResult {
         val q = raw.lowercase(Locale("tr", "TR")).trim()
 
+        // --- v3.1 #8 Otomatik Sabah Ozeti Bildirimi (WorkManager) ---
+        if (q.contains("sabah özeti") || q.contains("sabah ozeti") || q.contains("sabah bildirimi") ||
+            (q.contains("her sabah") && (q.contains("rapor") || q.contains("özet") || q.contains("bildirim")))) {
+            if (q.contains("kapat") || q.contains("iptal") || q.contains("durdur")) {
+                return RouteResult.Spoken(MorningBriefingScheduler.cancel(context))
+            }
+            if (q.contains("test")) {
+                return RouteResult.Spoken(MorningBriefingScheduler.runTestNow(context))
+            }
+            val tm = Regex("""(\d{1,2})[:.](\d{2})""").find(q)
+            val hour = tm?.groupValues?.get(1)?.toIntOrNull() ?: 8
+            val min = tm?.groupValues?.get(2)?.toIntOrNull() ?: 0
+            return RouteResult.Spoken(MorningBriefingScheduler.schedule(context, hour, min))
+        }
+
         // --- v3 #8 Sabah / Gunluk Plan ---
         if (q.contains("sabah plan") || q.contains("günlük plan") || q.contains("günlük rapor") || q.contains("bugün ne yapmam")) {
             val t = DeviceTelemetry.read(context)
@@ -130,6 +145,36 @@ class CommandRouter(private val context: Context, private val executor: ActionEx
         // Canli Haberler (Tek ekran HUD karti)
         if (q.contains("haber") || q.contains("gündem") || q.contains("aydınlat")) {
             return RouteResult.OpenScreen("news", "", "Günün önemli haberleri parmaklarınızın ucunda efendim.")
+        }
+
+        // --- v3.2 Canli Dunya Kameralari (Halka Acik + Yetkili) ---
+        if (q.contains("şantiye kamera") || q.contains("ev kamera") || q.contains("ofis kamera") || q.contains("kameralarım")) {
+            return RouteResult.OpenScreen("live_cams", "my:", "Yetkili kameralarınızı açıyorum efendim.")
+        }
+        if (q.contains("dünya kamera") || q.contains("canlı kamera") || q.contains("halka açık kamera") || q.contains("web kamera") || q.contains("webcam")) {
+            val cleaned = q
+                .replace("dünya kameralarını", "")
+                .replace("dünya kamerası", "")
+                .replace("canlı kameraları", "")
+                .replace("canlı kamera", "")
+                .replace("halka açık kamera", "")
+                .replace("web kamera", "")
+                .replace("webcam", "")
+                .replace("aç", "")
+                .replace("göster", "")
+                .replace("izle", "")
+                .trim()
+            return RouteResult.OpenScreen(
+                "live_cams",
+                cleaned,
+                if (cleaned.isNotEmpty()) "$cleaned canlı kameralarını açıyorum efendim." else "Dünya canlı kameralarını açıyorum efendim."
+            )
+        }
+        if (q.contains("kamerasını aç") || q.contains("kamerayı aç")) {
+            val city = q.replace("kamerasını aç", "").replace("kamerayı aç", "").trim()
+            if (city.isNotEmpty() && !city.contains("ön") && !city.contains("arka") && !city.contains("telefon")) {
+                return RouteResult.OpenScreen("live_cams", city, "$city canlı kameralarını açıyorum efendim.")
+            }
         }
 
         // #2 Kamera ile etrafi tarama

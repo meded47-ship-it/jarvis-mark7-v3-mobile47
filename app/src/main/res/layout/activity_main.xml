@@ -105,6 +105,9 @@
             <TextView android:id="@+id/chipScan" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="Cihaz tara" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
                 android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipLiveCams" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Canlı kameralar" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
+                android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />
             <TextView android:id="@+id/chipGlobe" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="3D Dünya" android:textColor="@color/text_primary" android:background="@drawable/bg_chip"
                 android:paddingHorizontal="13dp" android:paddingVertical="7dp" android:layout_marginEnd="8dp" />

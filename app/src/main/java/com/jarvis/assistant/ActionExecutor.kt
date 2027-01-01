@@ -115,7 +115,8 @@ class ActionExecutor(private val context: Context) {
             msg
         } catch (_: Exception) { "Ayar ekranı açılamadı efendim." }
     }
-fun openWhatsApp(message: String): String {
+
+    fun openWhatsApp(message: String): String {
         return try {
             val encoded = URLEncoder.encode(message, "UTF-8")
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?text=$encoded")).apply {
@@ -160,4 +161,5 @@ fun openWhatsApp(message: String): String {
         } catch (_: Exception) {
             "Navigasyon açılamadı efendim."
         }
-    }}
+    }
+}

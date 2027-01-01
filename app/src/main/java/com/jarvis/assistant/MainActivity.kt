@@ -1,6 +1,7 @@
 package com.jarvis.assistant
 
 import android.Manifest
+import android.app.TimePickerDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -40,6 +41,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var etCommand: EditText
 
     private lateinit var tts: TextToSpeech
+    private lateinit var naturalTts: NaturalTtsEngine
     private var speechRecognizer: SpeechRecognizer? = null
     private lateinit var executor: ActionExecutor
     private lateinit var router: CommandRouter
@@ -69,6 +71,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         executor = ActionExecutor(this)
         router = CommandRouter(this, executor)
         tts = TextToSpeech(this, this)
+        naturalTts = NaturalTtsEngine(this, uiScope) {
+            setMode(ArcReactorView.Mode.IDLE, "HAZIR")
+            if (autoListenLoop) handler.postDelayed({ startListening() }, 450)
+        }
 
         requestBasicPermissions()
 
@@ -83,6 +89,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
                 findViewById<TextView>(R.id.chipCamera).setOnClickListener { handleCommand("Etrafı tara") }
         findViewById<TextView>(R.id.chipScan).setOnClickListener { handleCommand("Cihazları tara") }
+        findViewById<TextView>(R.id.chipLiveCams).setOnClickListener { handleCommand("Dünya kameralarını aç") }
         findViewById<TextView>(R.id.chipGlobe).setOnClickListener { handleCommand("Dünya küresini aç") }
         findViewById<TextView>(R.id.chipFiles).setOnClickListener { handleCommand("Dosya analiz") }
         findViewById<TextView>(R.id.chipBrief).setOnClickListener { handleCommand("Sabah brifingi") }
@@ -131,6 +138,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             "scanner" -> Intent(this, DeviceScannerActivity::class.java)
                             "globe" -> Intent(this, WorldGlobeActivity::class.java).putExtra("target_place", result.arg)
                             "files" -> Intent(this, FileAnalyzerActivity::class.java)
+                            "live_cams" -> {
+                                val i = Intent(this, LiveCamerasActivity::class.java)
+                                if (result.arg == "my:") i.putExtra("camera_mode", "my")
+                                else if (result.arg.isNotEmpty()) i.putExtra("camera_query", result.arg)
+                                i
+                            }
                             else -> null
                         }
                         if (target != null) startActivity(target)
@@ -173,7 +186,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun respond(text: String, alert: Boolean = false) {
         tvCaption.text = text
         setMode(if (alert) ArcReactorView.Mode.ALERT else ArcReactorView.Mode.SPEAKING, if (alert) "UYARI" else "KONUŞUYORUM")
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis_mk7")
+        naturalTts.speak(tts, text)
     }
 
     private fun setMode(mode: ArcReactorView.Mode, label: String) {
@@ -219,6 +232,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             hint = "Gemini API Anahtarı (AIza...)"
             setText(prefs.getString("gemini_key", ""))
         }
+        val etPcTts = EditText(this).apply {
+            hint = "İnsan Sesi PC Köprüsü (ör. http://10.41.75.170:8787)"
+            setText(prefs.getString("pc_tts_url", ""))
+        }
         val etWebhook = EditText(this).apply {
             hint = "Akıllı Ev Webhook URL (MacroDroid / HA)"
             setText(prefs.getString("webhook_url", ""))
@@ -233,6 +250,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         layout.addView(etGemini)
         layout.addView(etWebhook)
+        layout.addView(etPcTts)
+        val btnVoicePicker = Button(this).apply {
+            text = "Konuşma Sesini Seç (HD Türkçe)"
+            setOnClickListener { showVoicePickerDialog() }
+        }
+        layout.addView(btnVoicePicker)
         val btnWakeToggle = Button(this).apply {
             text = if (JarvisWakeService.isRunning) "Çift Şıklatma Dinlemeyi DURDUR" else "Çift Şıklatma Dinlemeyi BAŞLAT"
             setOnClickListener { toggleWakeService() }
@@ -257,6 +280,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         }
         layout.addView(btnAutoLoop)
+        val btnMorning = Button(this).apply {
+            text = if (MorningBriefingScheduler.isEnabled(this@MainActivity)) {
+                "Sabah Özeti Bildirimi: AÇIK (${MorningBriefingScheduler.getTimeLabel(this@MainActivity)})"
+            } else {
+                "Sabah Özeti Bildirimi: KAPALI (Saat Seç)"
+            }
+            setOnClickListener {
+                showMorningBriefingDialog(this)
+            }
+        }
+        layout.addView(btnMorning)
+
         layout.addView(btnWakeToggle)
         layout.addView(btnOverlay)
         layout.addView(btnNotif)
@@ -269,6 +304,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 prefs.edit()
                     .putString("gemini_key", etGemini.text.toString().trim())
                     .putString("webhook_url", etWebhook.text.toString().trim())
+                    .putString("pc_tts_url", etPcTts.text.toString().trim())
                     .apply()
                 Toast.makeText(this, "Sistem ayarları kaydedildi efendim", Toast.LENGTH_SHORT).show()
             }
@@ -278,8 +314,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            tts.language = Locale("tr", "TR")
-            tts.setSpeechRate(1.02f)
+            naturalTts.selectBestTurkishVoice(tts)
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
                 override fun onDone(utteranceId: String?) = runOnUiThread {
@@ -330,9 +365,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         uiScope.cancel()
         speechRecognizer?.destroy()
         tts.stop()
+        naturalTts.release()
         tts.shutdown()
     }
-private fun loadNewsOverlay() {
+
+    private fun loadNewsOverlay() {
         uiScope.launch {
             val headlines = try {
                 NewsClient.fetchHeadlines(5)
@@ -351,4 +388,66 @@ private fun loadNewsOverlay() {
                 .setPositiveButton("Kapat", null)
                 .show()
         }
-    }}
+    }
+
+    private fun showMorningBriefingDialog(btn: Button) {
+        val options = arrayOf("Saat Seç ve Aç", "Şimdi Test Bildirimi Gönder", "Bildirimi Kapat")
+        AlertDialog.Builder(this)
+            .setTitle("Otomatik Sabah Özeti")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 203)
+                        }
+                        TimePickerDialog(
+                            this,
+                            { _, hourOfDay, minute ->
+                                val msg = MorningBriefingScheduler.schedule(this, hourOfDay, minute)
+                                btn.text = "Sabah Özeti Bildirimi: AÇIK (${MorningBriefingScheduler.getTimeLabel(this)})"
+                                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+                            },
+                            MorningBriefingScheduler.getHour(this),
+                            MorningBriefingScheduler.getMinute(this),
+                            true
+                        ).show()
+                    }
+                    1 -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 203)
+                        }
+                        val msg = MorningBriefingScheduler.runTestNow(this)
+                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    }
+                    2 -> {
+                        val msg = MorningBriefingScheduler.cancel(this)
+                        btn.text = "Sabah Özeti Bildirimi: KAPALI (Saat Seç)"
+                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .show()
+    }
+
+    private fun showVoicePickerDialog() {
+        val voices = naturalTts.listTurkishVoices(tts)
+        if (voices.isEmpty()) {
+            Toast.makeText(this, "Telefon ayarlarından Google Konuşma Hizmetleri Türkçe ses paketini indirin.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val labels = voices.map { it.second }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Doğal Türkçe Ses Seç")
+            .setItems(labels) { _, which ->
+                val chosen = voices[which].first
+                naturalTts.savePreferredVoice(tts, chosen)
+                respond("Yeni ses profilim aktif efendim. Nasıl duyuluyorum?")
+            }
+            .setNegativeButton("Kapat", null)
+            .show()
+    }
+}
