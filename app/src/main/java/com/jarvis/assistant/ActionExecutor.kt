@@ -115,4 +115,49 @@ class ActionExecutor(private val context: Context) {
             msg
         } catch (_: Exception) { "Ayar ekranı açılamadı efendim." }
     }
-}
+fun openWhatsApp(message: String): String {
+        return try {
+            val encoded = URLEncoder.encode(message, "UTF-8")
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?text=$encoded")).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            "WhatsApp mesajı gönderime hazır efendim."
+        } catch (_: Exception) {
+            "WhatsApp açılamadı efendim."
+        }
+    }
+
+    fun openSms(message: String): String {
+        return try {
+            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")).apply {
+                putExtra("sms_body", message)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            "SMS ekranı mesajınızla birlikte açıldı efendim."
+        } catch (_: Exception) {
+            "SMS uygulaması açılamadı efendim."
+        }
+    }
+
+    fun openNavigation(destination: String): String {
+        return try {
+            val encoded = URLEncoder.encode(destination, "UTF-8")
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$encoded")).apply {
+                setPackage("com.google.android.apps.maps")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            if (intent.resolveActivity(context.packageManager) != null) {
+                context.startActivity(intent)
+            } else {
+                val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=$encoded")).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(web)
+            }
+            "$destination için navigasyon başlatılıyor efendim."
+        } catch (_: Exception) {
+            "Navigasyon açılamadı efendim."
+        }
+    }}
